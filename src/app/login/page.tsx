@@ -1,10 +1,10 @@
-import { CheckCircle2, ShieldCheck, Building2, MapPin } from "lucide-react";
+import { ShieldCheck, Building2, MapPin, CheckCircle2 } from "lucide-react";
 import { companyInfo } from "@/data/company";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 interface LoginPageProps {
-  searchParams: Promise<{ redirect?: string }>;
+  searchParams: Promise<{ redirect?: string; error?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white">
-      {/* Left Brand Panel - Exact Hero Visual Language */}
+      {/* Left Brand Panel - Ridhimanvika Navy + Gold Accent */}
       <section className="lg:col-span-6 relative bg-[#142B45] text-white overflow-hidden flex flex-col justify-between p-8 sm:p-12 lg:p-16">
         <div className="absolute inset-0 bg-gradient-to-br from-[#142B45] via-[#1C3A5C] to-[#252B33]" />
         <div
@@ -34,22 +34,21 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             className="mt-8 text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-white leading-tight tracking-tight"
             style={{ fontFamily: "var(--font-heading)" }}
           >
-            Workforce, Site &amp;
+            Admin Staff
             <br />
-            Operations Control
+            Directory Portal
           </h1>
 
           <p className="mt-5 text-sm sm:text-base text-gray-200 leading-relaxed max-w-lg">
-            Centralized internal portal for managing employees, site deployments,
-            daily attendance, leave approvals, compliance documents, and division
-            operations across Telangana and Pan-India.
+            Private administrative directory for maintaining M/S Ridhimanvika
+            Enterprises staff records across all operational service divisions.
           </p>
 
           <ul className="mt-8 space-y-3 text-sm text-gray-200">
             {[
-              "Role-based access for Admin, HR Managers, Site Supervisors & Staff",
-              "Real-time attendance, leave workflows & project site allocations",
-              "Secure document vault for IDs, police verification & statutory files",
+              "Admin-only access protected by Supabase Authentication",
+              "Store staff name, employee ID, phone number, and working field",
+              "Instant search and filtering by service division",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2
@@ -76,7 +75,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
       </section>
 
-      {/* Right Authentication Panel */}
+      {/* Right Sign-In Card */}
       <section className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10 lg:p-16 bg-[#F5F6F7]">
         <div className="w-full max-w-md bg-white border border-[#E5E7EB] rounded-xl p-7 sm:p-9 shadow-sm">
           <div className="flex items-center gap-2.5 mb-2">
@@ -84,22 +83,23 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <ShieldCheck size={18} />
             </div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#B99656]">
-              Authorized Personnel Only
+              Administrator Only
             </span>
           </div>
           <h2
             className="text-2xl font-bold text-[#142B45] tracking-tight"
             style={{ fontFamily: "var(--font-heading)" }}
           >
-            Employee Management Portal
+            Staff Management Sign In
           </h2>
           <p className="text-xs text-[#6B7280] mt-1.5 mb-6 leading-relaxed">
-            Sign in with your M/S Ridhimanvika Enterprises corporate credentials.
+            Sign in with your M/S Ridhimanvika Enterprises admin credentials.
           </p>
 
           <LoginForm
             supabaseReady={supabaseReady}
             redirectTo={params.redirect || "/dashboard"}
+            initialError={params.error}
           />
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { UserProfile, UserRole } from "@/lib/types";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured, isServiceRoleConfigured } from "@/lib/supabase/config";
+import type { UserProfile } from "@/lib/types";
 
 export interface AuthSession {
   userId: string;
@@ -9,7 +9,7 @@ export interface AuthSession {
   profile: UserProfile;
 }
 
-export async function getCurrentSession(): Promise<AuthSession | null> {
+export async function getCurrentAdminSession(): Promise<AuthSession | null> {
   if (!isSupabaseConfigured()) {
     return null;
   }
@@ -26,9 +26,47 @@ export async function getCurrentSession(): Promise<AuthSession | null> {
 
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select("*, departments(name, code)")
+    .select("*")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
+
+  // If user was created in Supabase Auth before running the schema trigger,
+  // auto-provision the profile via service role when no admin profile exists yet.
+  if (!profile && isServiceRoleConfigured()) {
+    try {
+      const adminClient = createAdminClient();
+      const { count } = await adminClient
+        .from("user_profiles")
+        .select("id", { count: "exact", head: true });
+
+      if ((count || 0) === 0) {
+        const { data: created } = await adminClient
+          .from("user_profiles")
+          .upsert({
+            id: user.id,
+            email: user.email || "",
+            full_name:
+              (user.user_metadata?.full_name as string) ||
+              user.email?.split("@")[0] ||
+              "Administrator",
+            role: "admin",
+            is_active: true,
+          })
+          .select("*")
+          .single();
+
+        if (created) {
+          return {
+            userId: user.id,
+            email: user.email || created.email,
+            profile: created as UserProfile,
+          };
+        }
+      }
+    } catch {
+      // Ignore fallback provisioning errors
+    }
+  }
 
   if (!profile) {
     return {
@@ -40,10 +78,8 @@ export async function getCurrentSession(): Promise<AuthSession | null> {
         full_name:
           (user.user_metadata?.full_name as string) ||
           user.email?.split("@")[0] ||
-          "Portal User",
-        role: "employee",
-        department_id: null,
-        employee_id: null,
+          "Administrator",
+        role: "admin",
         is_active: true,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -58,45 +94,10 @@ export async function getCurrentSession(): Promise<AuthSession | null> {
   };
 }
 
-export async function requireAuth(): Promise<AuthSession> {
-  const session = await getCurrentSession();
-  if (!session || !session.profile.is_active) {
-    redirect("/login");
+export async function requireAdminAuth(): Promise<AuthSession> {
+  const session = await getCurrentAdminSession();
+  if (!session || !session.profile.is_active || session.profile.role !== "admin") {
+    redirect("/login?error=admin_only");
   }
   return session;
-}
-
-export function canManageEmployees(role: UserRole): boolean {
-  return role === "admin" || role === "hr_manager";
-}
-
-export function canManageOperations(role: UserRole): boolean {
-  return role === "admin" || role === "hr_manager" || role === "supervisor";
-}
-
-export function isAdminRole(role: UserRole): boolean {
-  return role === "admin";
-}
-
-export async function logActivity(params: {
-  actorId: string;
-  actorName: string;
-  action: string;
-  entityType: string;
-  entityId?: string | null;
-  summary: string;
-}) {
-  try {
-    const supabase = await createClient();
-    await supabase.from("activity_logs").insert({
-      actor_id: params.actorId,
-      actor_name: params.actorName,
-      action: params.action,
-      entity_type: params.entityType,
-      entity_id: params.entityId || null,
-      summary: params.summary,
-    });
-  } catch {
-    // Non-blocking audit log
-  }
 }
