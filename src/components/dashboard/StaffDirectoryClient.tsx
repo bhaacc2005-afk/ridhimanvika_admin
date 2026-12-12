@@ -26,6 +26,7 @@ import type { StaffMember } from "@/lib/types";
 interface StaffDirectoryClientProps {
   staff: StaffMember[];
   serviceOptions: string[];
+  initialError?: string;
 }
 
 function formatAadhaar(raw: string | null): string {
@@ -45,6 +46,7 @@ function getDisplayName(item: StaffMember): string {
 export function StaffDirectoryClient({
   staff,
   serviceOptions,
+  initialError = "",
 }: StaffDirectoryClientProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -206,6 +208,15 @@ export function StaffDirectoryClient({
 
   return (
     <div className="space-y-6">
+      {initialError && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 p-3.5 bg-red-50 border border-red-200 rounded text-red-700 text-xs font-medium"
+        >
+          <AlertCircle size={16} className="shrink-0" />
+          <span>Database error: {initialError}</span>
+        </div>
+      )}
       {/* Header + 2 Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div className="md:col-span-6 bg-white border border-[#E5E7EB] rounded p-5 shadow-xs border-l-4 border-l-[#B99656] flex flex-col justify-between gap-4">

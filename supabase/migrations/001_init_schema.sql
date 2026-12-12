@@ -144,3 +144,9 @@ CREATE POLICY "Admin manage employees" ON public.employees FOR ALL TO authentica
 
 DROP POLICY IF EXISTS "Admin read own profile" ON public.user_profiles;
 CREATE POLICY "Admin read own profile" ON public.user_profiles FOR SELECT TO authenticated USING (id = auth.uid() OR public.is_admin_user());
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.departments TO authenticated, service_role;
+GRANT ALL ON TABLE public.employees TO authenticated, service_role;
+GRANT ALL ON TABLE public.user_profiles TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated, service_role;
