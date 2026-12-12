@@ -12,17 +12,21 @@ export default async function DashboardPage() {
       supabase
         .from("employees")
         .select(
-          "id, first_name, last_name, full_name, aadhaar_number, pan_number, date_of_birth, phone, present_address, department_id, designation, created_at, updated_at, departments(id, name, code, icon_name)"
+          "id, first_name, last_name, full_name, aadhaar_number, pan_number, date_of_birth, phone, present_address, department_id, designation, created_at, updated_at"
         )
         .order("created_at", { ascending: false }),
       supabase
         .from("departments")
-        .select("name")
+        .select("id, name, code, icon_name")
         .eq("is_active", true)
         .order("name"),
     ]);
 
-  const list = (employees || []) as unknown as StaffMember[];
+  const deptById = new Map((departments || []).map((d) => [d.id, d]));
+  const list = ((employees || []) as unknown as StaffMember[]).map((emp) => ({
+    ...emp,
+    departments: emp.department_id ? deptById.get(emp.department_id) || null : null,
+  }));
   const serviceOptions = (departments || []).map((d) => d.name);
 
   return (
