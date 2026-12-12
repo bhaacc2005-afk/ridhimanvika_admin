@@ -3,7 +3,7 @@
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. Operational Fields / Departments
+-- 1. Operational Services / Departments
 CREATE TABLE IF NOT EXISTS public.departments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text UNIQUE NOT NULL,
@@ -13,12 +13,18 @@ CREATE TABLE IF NOT EXISTS public.departments (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- 2. Staff / Employees (Name, Employee ID, Phone, Working Field)
+-- 2. Staff / Employees (8 core fields)
 CREATE TABLE IF NOT EXISTS public.employees (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  employee_code text UNIQUE NOT NULL,
-  full_name text NOT NULL,
+  employee_code text UNIQUE,
+  first_name text NOT NULL,
+  last_name text NOT NULL,
+  full_name text,
+  aadhaar_number text NOT NULL,
+  pan_number text NOT NULL,
+  date_of_birth date NOT NULL,
   phone text NOT NULL,
+  present_address text NOT NULL,
   department_id uuid REFERENCES public.departments(id) ON DELETE SET NULL,
   designation text NOT NULL,
   status text NOT NULL DEFAULT 'active',
@@ -38,8 +44,9 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_employees_code ON public.employees(employee_code);
-CREATE INDEX IF NOT EXISTS idx_employees_name ON public.employees(full_name);
+CREATE INDEX IF NOT EXISTS idx_employees_name ON public.employees(first_name, last_name);
+CREATE INDEX IF NOT EXISTS idx_employees_pan ON public.employees(pan_number);
+CREATE INDEX IF NOT EXISTS idx_employees_aadhaar ON public.employees(aadhaar_number);
 
 -- Auto-update updated_at
 CREATE OR REPLACE FUNCTION public.set_updated_at()

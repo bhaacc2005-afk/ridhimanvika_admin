@@ -11,7 +11,7 @@ export default async function DashboardPage() {
     supabase
       .from("employees")
       .select(
-        "id, employee_code, full_name, phone, department_id, designation, created_at, updated_at, departments(id, name, code, icon_name)"
+        "id, first_name, last_name, full_name, aadhaar_number, pan_number, date_of_birth, phone, present_address, department_id, designation, created_at, updated_at, departments(id, name, code, icon_name)"
       )
       .order("created_at", { ascending: false }),
     supabase
@@ -22,14 +22,9 @@ export default async function DashboardPage() {
   ]);
 
   const list = (employees || []) as unknown as StaffMember[];
-  const suggestedCode = `RME-${String(list.length + 1).padStart(3, "0")}`;
-  const fieldOptions = (departments || []).map((d) => d.name);
+  const serviceOptions = (departments || []).map((d) => d.name);
 
   return (
-    <StaffDirectoryClient
-      staff={list}
-      fieldOptions={fieldOptions}
-      suggestedCode={suggestedCode}
-    />
+    <StaffDirectoryClient staff={list} serviceOptions={serviceOptions} />
   );
 }

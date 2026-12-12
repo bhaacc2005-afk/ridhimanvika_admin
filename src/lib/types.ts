@@ -10,9 +10,14 @@ export interface Department {
 
 export interface StaffMember {
   id: string;
-  employee_code: string;
-  full_name: string;
+  first_name: string | null;
+  last_name: string | null;
+  full_name: string | null;
+  aadhaar_number: string | null;
+  pan_number: string | null;
+  date_of_birth: string | null;
   phone: string;
+  present_address: string | null;
   department_id: string | null;
   designation: string;
   created_at: string;
